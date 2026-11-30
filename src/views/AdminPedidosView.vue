@@ -174,19 +174,6 @@
                     )
                   }}
                 </strong>
-
-                <small
-                  v-if="pedido.taxaEntrega"
-                  class="taxa-entrega"
-                >
-                  inclui
-                  {{
-                    formatarMoeda(
-                      pedido.taxaEntrega
-                    )
-                  }}
-                  de entrega
-                </small>
               </div>
             </div>
 
@@ -463,7 +450,7 @@ export default {
 
       if (status === 1) return "accepted";
       if (status === 2) return "preparing";
-      if (status === 3) return "delivery";
+      if (status === 3) return "pronto";
 
       if ([4, 6].includes(status)) {
         return "finished";
@@ -492,8 +479,7 @@ export default {
         subtotalPizzas(
           pizzasDoPedido(pedido)
         ) +
-        totalBebidas(pedido.bebidas) +
-        Number(pedido.taxaEntrega || 0)
+        totalBebidas(pedido.bebidas)
       );
     },
 
@@ -689,7 +675,7 @@ export default {
   background: #ffe5d0;
 }
 
-.delivery {
+.pronto {
   color: #355e9d;
   background: #e4edff;
 }
@@ -754,10 +740,6 @@ export default {
   padding: 14px;
   border-radius: 12px;
   background: #faf7f5;
-}
-
-.info-grid .taxa-entrega {
-  margin: 6px 0 0;
 }
 
 .info-grid small {

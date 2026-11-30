@@ -262,26 +262,6 @@
                 </div>
               </div>
 
-              <!-- ENTREGA -->
-              <div
-                v-if="pedido.taxaEntrega"
-                class="detail"
-              >
-                <div>
-                  <strong>
-                    Entrega
-                  </strong>
-
-                  <span>
-                    Taxa de entrega
-                  </span>
-                </div>
-
-                <span class="detail-value">
-                  + {{ formatarMoeda(pedido.taxaEntrega) }}
-                </span>
-              </div>
-
               <!-- OBSERVAÇÃO -->
               <div
                 v-if="pedido.observacao"
@@ -331,7 +311,7 @@
               </span>
 
               <span>
-                Entrega
+                Pronto
               </span>
 
               <span>
@@ -507,7 +487,7 @@ export default {
       }
 
       if (id === 3) {
-        return "delivery";
+        return "pronto";
       }
 
       if (
@@ -626,12 +606,6 @@ export default {
       total +=
         this.totalBebidas(
           pedido
-        );
-
-      total +=
-        Number(
-          pedido.taxaEntrega ||
-          0
         );
 
       return total;
@@ -913,7 +887,7 @@ export default {
     #a64e16;
 }
 
-.delivery {
+.pronto {
   background:
     #e2ecff;
 

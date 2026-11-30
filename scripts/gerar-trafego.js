@@ -25,16 +25,14 @@ const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function pedidoValido() {
   const tamanho = sortear(TAMANHOS);
-  const subtotal = tamanho.valor;
-  const taxaEntrega = subtotal > 80 ? 0 : 8;
+  const total = tamanho.valor;
 
   return {
     nome: "Cliente Demo",
-    pizzas: [{ pizza: { id: 1, nome: "Pizza Meio-a-Meio" }, tamanho, sabores: [{ id: 1 }], borda: null, valor: subtotal }],
+    pizzas: [{ pizza: { id: 1, nome: "Pizza Meio-a-Meio" }, tamanho, sabores: [{ id: 1 }], borda: null, valor: total }],
     bebidas: [],
     statusId: 5,
-    taxaEntrega,
-    total: subtotal + taxaEntrega,
+    total,
     dataPedido: new Date().toISOString(),
     atualizadoEm: new Date().toISOString(),
   };

@@ -58,11 +58,11 @@
     },
     {
       "id": 3,
-      "descricao": "Saiu para entrega"
+      "descricao": "Pronto para retirada"
     },
     {
       "id": 4,
-      "descricao": "Entregue"
+      "descricao": "Retirado"
     },
     {
       "id": 5,
@@ -140,7 +140,6 @@
         }
       ],
       "statusId": 5,
-      "taxaEntrega": 0,
       "total": 110,
       "observacao": "",
       "dataPedido": "2026-09-15T17:00:00-03:00",

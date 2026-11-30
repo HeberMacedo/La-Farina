@@ -183,7 +183,6 @@ function createApp(options = {}) {
       "atualizadoEm",
       "observacao",
       "total",
-      "taxaEntrega",
       "nome",
       "pizza",
       "pizzas",

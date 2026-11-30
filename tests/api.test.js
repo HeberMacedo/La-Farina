@@ -38,7 +38,6 @@ describe("API La Farina", () => {
         borda: { id: 1, nome: "Borda de Catupiry", valor: 8 },
         bebidas: [{ id: 1, nome: "Refrigerante Cola 2L", valor: 12 }],
         statusId: 5,
-        taxaEntrega: 8,
         total: 60,
         observacao: "Sem cebola",
         dataPedido: "2026-10-31T12:00:00.000Z",
@@ -149,7 +148,6 @@ describe("API La Farina", () => {
       borda: { id: 1, nome: "Borda de Catupiry", valor: 8 },
       bebidas: [{ id: 1, nome: "Refrigerante Cola 2L", valor: 12 }],
       statusId: 5,
-      taxaEntrega: 8,
       total: 60,
       observacao: "Sem cebola",
       dataPedido: "2026-10-31T12:00:00.000Z",
@@ -238,7 +236,6 @@ describe("API La Farina", () => {
         ],
         bebidas: [],
         statusId: 5,
-        taxaEntrega: 0,
         total: 113,
       });
 

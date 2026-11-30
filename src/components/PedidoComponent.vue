@@ -416,49 +416,6 @@
             </strong>
           </div>
 
-          <div class="resumo-linha resumo-subtotal">
-            <span>
-              Subtotal
-            </span>
-
-            <strong>
-              {{
-                formatarMoeda(
-                  subtotalPedido
-                )
-              }}
-            </strong>
-          </div>
-
-          <div class="resumo-linha">
-            <span>
-              Taxa de entrega
-            </span>
-
-            <strong v-if="taxaEntrega > 0">
-              +
-              {{
-                formatarMoeda(
-                  taxaEntrega
-                )
-              }}
-            </strong>
-
-            <strong
-              v-else
-              class="frete-gratis"
-            >
-              Grátis
-            </strong>
-          </div>
-
-          <p
-            v-if="taxaEntrega > 0"
-            class="aviso-frete"
-          >
-            {{ mensagemFreteGratis }}
-          </p>
-
           <div class="resumo-total">
             <span>
               Total
@@ -520,11 +477,6 @@ import {
 import {
   get,
 } from "@/services/api";
-
-import {
-  calcularTaxaEntrega,
-  VALOR_MINIMO_FRETE_GRATIS,
-} from "@/services/entrega";
 
 import {
   descricaoSabores,
@@ -681,7 +633,7 @@ export default {
       return `${process.env.BASE_URL}img/logo_tpizza.svg`;
     },
 
-    subtotalPedido() {
+    totalPedido() {
       return (
         subtotalPizzas(
           this.pizzasConsideradas
@@ -689,45 +641,6 @@ export default {
         totalBebidas(
           this.listaBebidasSelecionadas
         )
-      );
-    },
-
-    taxaEntrega() {
-      return calcularTaxaEntrega(
-        this.subtotalPedido
-      );
-    },
-
-    valorFaltaFreteGratis() {
-      return Math.max(
-        VALOR_MINIMO_FRETE_GRATIS -
-          this.subtotalPedido,
-        0
-      );
-    },
-
-    mensagemFreteGratis() {
-      const regra = `Entrega grátis quando o subtotal (sem a entrega) passa de ${this.formatarMoeda(
-        VALOR_MINIMO_FRETE_GRATIS
-      )}.`;
-
-      if (this.subtotalPedido <= 0) {
-        return regra;
-      }
-
-      if (this.valorFaltaFreteGratis === 0) {
-        return `${regra} Adicione qualquer item para ganhar.`;
-      }
-
-      return `${regra} Adicione mais de ${this.formatarMoeda(
-        this.valorFaltaFreteGratis
-      )} em itens para ganhar.`;
-    },
-
-    totalPedido() {
-      return (
-        this.subtotalPedido +
-        this.taxaEntrega
       );
     },
   },
@@ -1149,11 +1062,6 @@ export default {
             ),
 
         statusId: 5,
-
-        taxaEntrega:
-          Number(
-            this.taxaEntrega
-          ),
 
         total:
           Number(
@@ -1856,13 +1764,6 @@ textarea:focus {
   text-align: right;
 }
 
-.resumo-subtotal span,
-.resumo-subtotal strong {
-  font-weight: 700;
-
-  color: #44312a;
-}
-
 .resumo-pizza small {
   display: block;
 
@@ -1881,19 +1782,6 @@ textarea:focus {
   font-size: 13px;
 
   border-bottom: 1px solid #eee3df;
-}
-
-.resumo-linha strong.frete-gratis {
-  color: #2e7d32;
-}
-
-.aviso-frete {
-  margin:
-    8px 0 0;
-
-  font-size: 13px;
-
-  color: #887670;
 }
 
 .resumo-total {

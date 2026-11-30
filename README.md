@@ -83,12 +83,12 @@ Para subir também Prometheus, Grafana, Jaeger e a stack ELK, veja a seção [Ob
 │   └── telemetria.js      # Traces com OpenTelemetry, enviados ao Jaeger
 ├── src/
 │   ├── components/        # Componentes reutilizáveis (NavBar, Banner, Alerta, Pedido)
-│   ├── services/          # Chamadas à API, login, pedidos e regras (frete, sabores)
+│   ├── services/          # Chamadas à API, login, pedidos e regras (sabores)
 │   ├── views/             # Telas principais mapeadas pelas rotas da aplicação
 │   ├── router/            # Configurações de navegação SPA (Single Page Application)
 │   ├── App.vue            # Componente raiz da aplicação
 │   └── main.js            # Inicialização e montagem do ecossistema Vue
-├── tests/                 # 85 testes automatizados (Jest + Supertest)
+├── tests/                 # 81 testes automatizados (Jest + Supertest)
 ├── Dockerfile             # Imagens do site (Nginx) e da API (estágio "api")
 ├── docker-compose.yml     # Site, API; perfis "observabilidade" (Prometheus, Grafana, Jaeger) e "elk"
 ├── vue.config.js          # Configurações globais de compilação do Vue CLI
@@ -98,7 +98,7 @@ Para subir também Prometheus, Grafana, Jaeger e a stack ELK, veja a seção [Ob
 ## Sobre o Projeto
 
 ### Objetivo da solução
-O projeto é uma solução web para gestão de pedidos de pizzaria, com foco em oferecer uma experiência de compra e acompanhamento de pedidos em tempo real. A interface em Vue 3 consulta e atualiza um banco de dados REST simulado em JSON Server, mantendo as operações de menu, cadastro, login, pedidos e acompanhamento em um fluxo de uso simples e direto.
+O projeto é uma solução web de autoatendimento para pizzaria, pensada como um totem dentro da loja (como os de redes de fast food): o cliente monta o pedido na tela e acompanha o status até retirar no balcão. A interface em Vue 3 consulta e atualiza um banco de dados REST simulado em JSON Server, mantendo as operações de menu, cadastro, login, pedidos e acompanhamento em um fluxo de uso simples e direto.
 
 ### Escopo
 O sistema atual cobre:
@@ -106,7 +106,6 @@ O sistema atual cobre:
 - cadastro e autenticação de usuários;
 - criação, listagem, atualização e remoção de pedidos;
 - pedidos com várias pizzas, cada uma com tamanho, 1 ou 2 sabores (meio a meio) e borda;
-- entrega grátis quando o subtotal passa de R$ 80,00;
 - painel administrativo para acompanhamento do status dos pedidos;
 - validação client-side antes do envio de pedido e cadastro.
 
@@ -114,7 +113,7 @@ O sistema não pretende ser um backend completo de produção com autenticação
 
 ### Tipos de teste aplicados
 
-São 85 testes automatizados em 6 arquivos, com cerca de 90% das linhas cobertas.
+São 81 testes automatizados em 5 arquivos, com cerca de 90% das linhas cobertas.
 
 | Arquivo | Tipo | Testes | O que valida |
 |---|---|---|---|
@@ -123,7 +122,6 @@ São 85 testes automatizados em 6 arquivos, com cerca de 90% das linhas cobertas
 | `tests/telemetria.test.js` | Integração (OpenTelemetry e logs) | 10 | Spans do pedido, trace id no `X-Request-Id`, eventos de recusa e log em arquivo para o ELK |
 | `tests/servicosFront.test.js` | Unidade (front-end) | 16 | Cliente HTTP, login, cadastro e chamadas de pedidos com a API simulada |
 | `tests/itensPedido.test.js` | Unidade (regra de negócio) | 10 | Várias pizzas, 1 ou 2 sabores, soma de valores |
-| `tests/entrega.test.js` | Unidade (regra de negócio) | 4 | Taxa de R$ 8,00 e frete grátis acima de R$ 80,00 |
 
 - Os testes de API usam Jest + Supertest em um banco temporário copiado de `db/db.json`, sem alterar o banco real do projeto.
 - Os testes do front-end trocam o `fetch` e o `localStorage` por versões falsas, então rodam sem rede e sem navegador.
@@ -204,7 +202,7 @@ flowchart LR
 | API-07 | Listar todos os pedidos | `/pedidos` | `GET` | Nenhum | `200` | `[{ "id": 1, "usuarioId": 2, "nome": "Marina", "pizza": { "id": 1, "nome": "Pizza Meio-a-Meio" }, "tamanho": { "id": 2, "descricao": "Media - 6 fatias", "valor": 40 }, "statusId": 5, "total": 42, "dataPedido": "..." }]` |
 | API-08 | Listar pedidos do usuário | `/pedidos?usuarioId=2` | `GET` | `usuarioId` via query string | `200` | `[{ "id": 1, "usuarioId": 2, "nome": "Marina", "statusId": 5, "total": 42 }]` |
 | API-09 | Buscar pedido por ID | `/pedidos/1` | `GET` | `id` na rota | `200` | `{ "id": 1, "usuarioId": 2, "nome": "Marina", "pizza": { "id": 1, "nome": "Pizza Meio-a-Meio" }, "tamanho": { "id": 2, "descricao": "Media - 6 fatias", "valor": 40 }, "statusId": 5, "total": 42 }` |
-| API-10 | Criar pedido com sucesso | `/pedidos` | `POST` | `{ "usuarioId": 2, "nome": "Marina", "pizza": { "id": 1, "nome": "Pizza Meio-a-Meio" }, "tamanho": { "id": 2, "descricao": "Media - 6 fatias", "valor": 40 }, "statusId": 5, "taxaEntrega": 8, "total": 48, "observacao": "Sem cebola", "dataPedido": "2026-10-31T12:00:00.000Z", "atualizadoEm": "2026-10-31T12:00:00.000Z" }` | `201` | `{ "id": 15, "usuarioId": 2, "nome": "Marina", "pizza": { "id": 1, "nome": "Pizza Meio-a-Meio" }, "tamanho": { "id": 2, "descricao": "Media - 6 fatias", "valor": 40 }, "statusId": 5, "taxaEntrega": 8, "total": 48, "observacao": "Sem cebola", "dataPedido": "2026-10-31T12:00:00.000Z", "atualizadoEm": "2026-10-31T12:00:00.000Z" }` |
+| API-10 | Criar pedido com sucesso | `/pedidos` | `POST` | `{ "usuarioId": 2, "nome": "Marina", "pizza": { "id": 1, "nome": "Pizza Meio-a-Meio" }, "tamanho": { "id": 2, "descricao": "Media - 6 fatias", "valor": 40 }, "statusId": 5, "total": 40, "observacao": "Sem cebola", "dataPedido": "2026-10-31T12:00:00.000Z", "atualizadoEm": "2026-10-31T12:00:00.000Z" }` | `201` | `{ "id": 15, "usuarioId": 2, "nome": "Marina", "pizza": { "id": 1, "nome": "Pizza Meio-a-Meio" }, "tamanho": { "id": 2, "descricao": "Media - 6 fatias", "valor": 40 }, "statusId": 5, "total": 40, "observacao": "Sem cebola", "dataPedido": "2026-10-31T12:00:00.000Z", "atualizadoEm": "2026-10-31T12:00:00.000Z" }` |
 | API-11 | Atualizar status do pedido | `/pedidos/1` | `PATCH` | `{ "statusId": 2, "atualizadoEm": "2026-10-31T12:05:00.000Z" }` | `200` | `{ "id": 1, "usuarioId": 2, "nome": "Marina", "statusId": 2, "atualizadoEm": "2026-10-31T12:05:00.000Z" }` |
 | API-12 | Excluir pedido | `/pedidos/1` | `DELETE` | Nenhum body | `200` | `{}` |
 
@@ -235,7 +233,7 @@ flowchart LR
 
 ```bash
 npm install
-npm test                # roda os 85 testes
+npm test                # roda os 81 testes
 npm run test:coverage   # roda os testes e gera o relatório de cobertura em coverage/
 ```
 
@@ -265,7 +263,7 @@ A suíte de testes usa `Jest + Supertest` para validar status e corpo das respos
 |---|---|---|---|
 | OTEL-01 | Telemetria desligada | Sem `OTEL_EXPORTER_OTLP_ENDPOINT` | Nada do OpenTelemetry é carregado e a API funciona igual |
 | OTEL-02 | Iniciar duas vezes | Chama `iniciarTelemetria` de novo | Não cria um segundo provedor |
-| OTEL-03 | Span com atributos | `executarComSpan("calcular_frete")` | Span exportado com atributos, evento e o mesmo trace id |
+| OTEL-03 | Span com atributos | `executarComSpan("calcular_total")` | Span exportado com atributos, evento e o mesmo trace id |
 | OTEL-04 | Erro dentro de um span | Função que lança erro | Span com status de erro e exceção registrada; erro relançado |
 | OTEL-05 | Pedido válido | `POST /pedidos` com telemetria ligada | Spans `validar_pedido` e `gravar_pedido_no_banco`; `X-Request-Id` = trace id |
 | OTEL-06 | Pedido recusado | `POST /pedidos` sem nome | Evento `requisicao_recusada` com o motivo; nada é gravado |
@@ -278,10 +276,6 @@ A suíte de testes usa `Jest + Supertest` para validar status e corpo das respos
 
 | ID | Cenário | Entrada | Resultado esperado |
 |---|---|---|---|
-| ENT-01 | Pedido abaixo do mínimo | Subtotal R$ 40,00 | Taxa de entrega R$ 8,00 |
-| ENT-02 | Frete no valor-limite | Subtotal R$ 80,00 | Taxa de entrega R$ 8,00 |
-| ENT-03 | Frete grátis | Subtotal R$ 80,01 ou mais | Taxa de entrega R$ 0,00 |
-| ENT-04 | Subtotal vazio ou inválido | `0` ou `undefined` | Taxa de entrega R$ 8,00 |
 | PED-01 | Pizza meio a meio | Tamanho e 2 sabores | Pizza válida |
 | PED-02 | Pizza sem tamanho | Só sabores | "Escolha o tamanho da pizza." |
 | PED-03 | Pizza sem sabor | Tamanho sem sabores | "Escolha pelo menos 1 sabor para a pizza." |

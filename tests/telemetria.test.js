@@ -21,8 +21,7 @@ const PEDIDO_VALIDO = {
     },
   ],
   statusId: 5,
-  taxaEntrega: 8,
-  total: 48,
+  total: 40,
 };
 
 function copiarBanco() {
@@ -71,10 +70,10 @@ describe("Telemetria ligada (OpenTelemetry com exportador em memória)", () => {
   test("OTEL-03: executarComSpan cria um span com atributos e expõe o trace id", () => {
     let traceIdDentro;
 
-    const resultado = telemetria.executarComSpan("calcular_frete", { "lafarina.subtotal": 80 }, () => {
+    const resultado = telemetria.executarComSpan("calcular_total", { "lafarina.pizzas": 2 }, () => {
       traceIdDentro = telemetria.traceIdAtual();
-      telemetria.anotar({ "lafarina.frete": 8 });
-      telemetria.registrarEvento("frete_cobrado", { valor: 8 });
+      telemetria.anotar({ "lafarina.total": 98 });
+      telemetria.registrarEvento("total_calculado", { valor: 98 });
 
       return "ok";
     });
@@ -82,11 +81,11 @@ describe("Telemetria ligada (OpenTelemetry com exportador em memória)", () => {
     const [span] = exportador.getFinishedSpans();
 
     expect(resultado).toBe("ok");
-    expect(span.name).toBe("calcular_frete");
+    expect(span.name).toBe("calcular_total");
     expect(traceIdDentro).toBe(span.spanContext().traceId);
     expect(traceIdDentro).toMatch(/^[\da-f]{32}$/);
-    expect(span.attributes).toMatchObject({ "lafarina.subtotal": 80, "lafarina.frete": 8 });
-    expect(span.events.map((evento) => evento.name)).toEqual(["frete_cobrado"]);
+    expect(span.attributes).toMatchObject({ "lafarina.pizzas": 2, "lafarina.total": 98 });
+    expect(span.events.map((evento) => evento.name)).toEqual(["total_calculado"]);
   });
 
   test("OTEL-04: erro dentro do span é registrado e relançado", () => {

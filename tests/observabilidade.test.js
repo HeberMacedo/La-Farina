@@ -22,8 +22,7 @@ const PEDIDO_VALIDO = {
   ],
   bebidas: [{ id: 1, nome: "Refrigerante Cola 2L", valor: 12 }],
   statusId: 5,
-  taxaEntrega: 8,
-  total: 68,
+  total: 60,
 };
 
 function criarBancoTemporario() {
@@ -136,7 +135,7 @@ describe("Observabilidade da API", () => {
       const res = await request(app).get("/metrics");
 
       expect(res.text).toContain("lafarina_pedidos_criados_total 2");
-      expect(res.text).toContain("lafarina_pedidos_valor_reais_total 108");
+      expect(res.text).toContain("lafarina_pedidos_valor_reais_total 100");
     });
 
     test("conta validações rejeitadas pelo motivo", async () => {
@@ -162,7 +161,7 @@ describe("Observabilidade da API", () => {
       const res = await request(app).get("/metrics");
 
       expect(res.text).toContain('lafarina_pedidos_por_status{status="Em preparo"} 2');
-      expect(res.text).toContain('lafarina_pedidos_por_status{status="Entregue"} 1');
+      expect(res.text).toContain('lafarina_pedidos_por_status{status="Retirado"} 1');
       expect(res.text).toContain('lafarina_pedidos_por_status{status="Pedido recebido"} 0');
     });
   });
@@ -221,7 +220,7 @@ describe("Observabilidade da API", () => {
       await request(appComLogs).post("/pedidos").send(PEDIDO_VALIDO);
 
       expect(linhas).toContainEqual(
-        expect.objectContaining({ evento: "pedido_criado", total: 68, quantidadePizzas: 1 })
+        expect.objectContaining({ evento: "pedido_criado", total: 60, quantidadePizzas: 1 })
       );
     });
 
